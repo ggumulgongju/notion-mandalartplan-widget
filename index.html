@@ -61,4 +61,1319 @@
     }
 
     .header-sub {
-      font-size: clamp(0.74
+      font-size: clamp(0.74rem, 1.8vw, 0.85rem);
+      font-weight: 600;
+      color: #8E8478;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .progress-track {
+      width: 76px;
+      height: 5px;
+      background-color: #E7E2D9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #D5B895, #B8936D);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-text {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #9A8B7A;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 9x9 만다라트 래퍼 (연동 화살표·반짝이 SVG 오버레이용) */
+    .board-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .mandalart-board {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 2px;
+      background-color: #C0A080;
+      border: 2px solid #C0A080;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 3x3 서브 그리드 */
+    .sub-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background-color: #E8E3DA;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* 8개 모두 달성 시 3x3 구역 골드 글로우 */
+    .sub-grid::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      border: 2px solid transparent;
+      box-shadow: inset 0 0 0 rgba(208, 168, 112, 0);
+      transition: border-color 0.35s ease, box-shadow 0.45s ease;
+    }
+
+    .sub-grid.completed::after {
+      border-color: rgba(204, 161, 108, 0.85);
+      box-shadow: inset 0 0 22px rgba(215, 178, 128, 0.32);
+    }
+
+    /* 개별 칸 공통 */
+    .cell {
+      position: relative;
+      background-color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8px 4px 6px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cell-text {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(8.5px, 1.38vw, 11.8px);
+      line-height: 1.24;
+      font-weight: 500;
+      color: #37352F;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      max-width: 100%;
+      transition: color 0.25s ease, opacity 0.25s ease;
+    }
+
+    /* 세부 목표 칸 hover */
+    .widget-card[data-mode="check"] .cell.sub-cell:hover {
+      background-color: #FAF6F0;
+    }
+
+    .widget-card[data-mode="edit"] .cell:not(.monkey-cell):hover {
+      background-color: #F4EFE8;
+    }
+
+    /* 우측 상단 체크 뱃지 */
+    .check-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: clamp(12px, 2vw, 16px);
+      height: clamp(12px, 2vw, 16px);
+      border-radius: 50%;
+      border: 1.2px solid transparent;
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .check-badge svg {
+      width: 68%;
+      height: 68%;
+      stroke: #FFFFFF;
+      stroke-width: 3;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    /* 체크 모드에서 마우스 올렸을 때 힌트 원 */
+    .widget-card[data-mode="check"] .cell.sub-cell:not(.empty):not(.done):hover .check-badge {
+      opacity: 0.7;
+      transform: scale(1);
+      border-color: #CBB295;
+      background-color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* 체크 완료된 세부 목표 칸 */
+    .cell.sub-cell.done {
+      background-color: #F5EDE2;
+    }
+
+    .cell.sub-cell.done .cell-text {
+      color: #A19587;
+      text-decoration: line-through;
+      text-decoration-color: rgba(161, 149, 135, 0.65);
+      text-decoration-thickness: 1.2px;
+    }
+
+    .cell.sub-cell.done .check-badge {
+      opacity: 1;
+      transform: scale(1);
+      background-color: #C0A080;
+      border-color: #B4916E;
+      box-shadow: 0 1px 4px rgba(160, 125, 86, 0.28);
+    }
+
+    .cell.sub-cell.done .check-badge svg {
+      opacity: 1;
+    }
+
+    .cell.sub-cell.just-checked .check-badge {
+      animation: badgePop 0.36s cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+    }
+
+    @keyframes badgePop {
+      0%   { transform: scale(0.2) rotate(-20deg); }
+      55%  { transform: scale(1.32) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* 8번째 완료 시 주변 8칸 웨이브 반짝임 */
+    .cell.sub-cell.sub-wave {
+      animation: subWave 0.55s ease forwards;
+    }
+
+    @keyframes subWave {
+      0%   { background-color: #F5EDE2; }
+      45%  { background-color: #EFE0CA; }
+      100% { background-color: #F5EDE2; }
+    }
+
+    /* 클릭 물결(Ripple) */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background-color: rgba(192, 160, 128, 0.38);
+      transform: scale(0);
+      pointer-events: none;
+      z-index: 1;
+      animation: cellRipple 0.52s ease-out forwards;
+    }
+
+    @keyframes cellRipple {
+      to {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
+
+    /* 빈 칸 힌트 (수정 모드) */
+    .widget-card[data-mode="edit"] .cell.sub-cell.empty::before {
+      content: "+";
+      position: absolute;
+      font-size: 0.9rem;
+      color: #D7D0C6;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .widget-card[data-mode="edit"] .cell.sub-cell.empty:hover::before {
+      opacity: 1;
+    }
+
+    /* 카테고리 칸 (바깥 중앙 & 중앙 3x3 연동 칸) */
+    .cell.category-cell {
+      background-color: #F3EFE9;
+      padding: 6px 4px;
+      gap: 2px;
+    }
+
+    .cell.category-cell .cell-text {
+      font-weight: 700;
+      color: #3D352D;
+    }
+
+    .widget-card[data-mode="check"] .cell.category-cell:hover {
+      background-color: #ECE5DC;
+    }
+
+    /* 카테고리 도장 체크 아이콘 */
+    .cat-check-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(14px, 2.5vw, 20px);
+      height: 0;
+      opacity: 0;
+      transform: scale(0.4);
+      overflow: hidden;
+      transition: height 0.25s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .cat-check-icon svg {
+      width: 100%;
+      height: 100%;
+      stroke: #FFFFFF;
+      stroke-width: 3.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 1px 1px rgba(95, 68, 42, 0.22));
+    }
+
+    /* 완성된 카테고리 칸 (탄-골드 도장) */
+    .cell.category-cell.completed {
+      background: linear-gradient(145deg, #D3B492, #BA9670);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(120, 88, 56, 0.16);
+    }
+
+    .cell.category-cell.completed .cell-text {
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(95, 68, 42, 0.22);
+    }
+
+    .cell.category-cell.completed .cat-check-icon {
+      height: clamp(14px, 2.5vw, 20px);
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .widget-card[data-mode="check"] .cell.category-cell.completed:hover {
+      background: linear-gradient(145deg, #CCA984, #B18C65);
+    }
+
+    /* 미완성 상태에서 카테고리 칸 눌렀을 때 남은 칸 힌트 진동 */
+    .cell.sub-cell.todo-nudge {
+      animation: todoNudge 0.48s ease;
+    }
+
+    @keyframes todoNudge {
+      0%, 100% { background-color: #FFFFFF; }
+      40%      { background-color: #F3E6D3; }
+    }
+
+    /* 도장 쿵 찍히는 바운스 */
+    .cell.category-cell.stamp-anim {
+      z-index: 8;
+      animation: stampBounce 0.48s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+
+    @keyframes stampBounce {
+      0%   { transform: scale(1); }
+      25%  { transform: scale(0.86); }
+      60%  { transform: scale(1.13); }
+      82%  { transform: scale(0.97); }
+      100% { transform: scale(1); }
+    }
+
+    /* 정가운데 원숭이 칸 */
+    .cell.monkey-cell {
+      background-color: #ECE7DF;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .monkey-img {
+      width: 84%;
+      height: 84%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .monkey-cell:hover .monkey-img {
+      transform: scale(1.1);
+    }
+
+    .monkey-fallback {
+      display: none;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .monkey-cell.monkey-celebrate .monkey-img,
+    .monkey-cell.monkey-celebrate .monkey-fallback {
+      animation: monkeyCelebrate 0.68s ease-in-out;
+    }
+
+    @keyframes monkeyCelebrate {
+      0%, 100% { transform: rotate(0deg) translateY(0) scale(1); }
+      20%      { transform: rotate(-10deg) translateY(-4px) scale(1.12); }
+      45%      { transform: rotate(10deg) translateY(-6px) scale(1.15); }
+      70%      { transform: rotate(-6deg) translateY(-2px) scale(1.08); }
+    }
+
+    /* 연동 화살표 & 반짝이 오버레이 */
+    .fx-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 30;
+    }
+
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 35;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background-color: #DFB77E;
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+      transform: translate(-50%, -50%) scale(0);
+      animation: sparkleBurst 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .sparkle.dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      clip-path: none;
+      background-color: #E5C798;
+    }
+
+    @keyframes sparkleBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(0) rotate(0deg);
+        opacity: 1;
+      }
+      45% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(60deg);
+        opacity: 0;
+      }
+    }
+
+    .pulse-ring {
+      position: absolute;
+      border: 2.5px solid #CFA875;
+      border-radius: 10px;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.9);
+      opacity: 0.9;
+      animation: pulseRingOut 0.62s ease-out forwards;
+    }
+
+    @keyframes pulseRingOut {
+      to {
+        transform: translate(-50%, -50%) scale(1.42);
+        opacity: 0;
+      }
+    }
+
+    /* 하단 컨트롤 바 */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .hint-text {
+      font-size: 0.72rem;
+      color: #9A938A;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background-color: #ECE8E1;
+      border: 1px solid #E2DDD5;
+      border-radius: 9px;
+      padding: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #7D756C;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-btn.active {
+      background-color: #FFFFFF;
+      color: #3D352D;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .reset-btn {
+      background-color: #FFFFFF;
+      border: 1px solid #DFDAD2;
+      color: #6B655D;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      background-color: #ECE8E1;
+      color: #37352F;
+    }
+
+    /* 커스텀 모달 (노션 iframe 호환) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(47, 43, 38, 0.34);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: #F7F6F3;
+      border: 1px solid #E5E2DC;
+      border-radius: 16px;
+      padding: 18px 20px;
+      width: 100%;
+      max-width: 310px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+    }
+
+    .modal-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #37352F;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      font-size: 0.78rem;
+      color: #7A756E;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #DCD6CC;
+      border-radius: 9px;
+      background-color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: #37352F;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: #C0A080;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .m-btn {
+      background-color: #FFFFFF;
+      border: 1px solid #DCD6CC;
+      color: #6B655D;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .m-btn:hover {
+      background-color: #ECE8E1;
+    }
+
+    .m-btn.primary {
+      background-color: #C0A080;
+      border-color: #C0A080;
+      color: #FFFFFF;
+    }
+
+    .m-btn.primary:hover {
+      background-color: #AE8E6E;
+    }
+
+    .m-btn.danger {
+      color: #9E5A50;
+      border-color: #E7CFCB;
+    }
+
+    .m-btn.danger:hover {
+      background-color: #FBECEA;
+    }
+
+    @media (max-width: 560px) {
+      .widget-card {
+        padding: 14px 12px 12px;
+      }
+      .cell {
+        padding: 6px 2px 4px;
+      }
+      .check-badge {
+        top: 2px;
+        right: 2px;
+      }
+      .hint-text {
+        width: 100%;
+      }
+      .footer-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="widget-card" id="widget-card" data-mode="check">
+    <div class="header">
+      <div class="title">MANDALART 2027</div>
+      <div class="progress-wrap">
+        <div class="header-sub">목표 9×9 계획표</div>
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="progress-text" id="progress-text">달성 0 / 64 (0%)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="board-wrap" id="board-wrap">
+      <div class="mandalart-board" id="board"></div>
+      <svg class="fx-svg" id="fx-svg" aria-hidden="true"></svg>
+      <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+    </div>
+
+    <div class="footer">
+      <span class="hint-text" id="hint-text">칸을 클릭해 체크 · 더블클릭해 수정 · 중앙 8칸은 자동 연동됩니다</span>
+      <div class="footer-actions">
+        <div class="mode-switch" role="tablist" aria-label="편집 모드 전환">
+          <button type="button" class="mode-btn active" id="mode-check-btn">체크</button>
+          <button type="button" class="mode-btn" id="mode-edit-btn">수정</button>
+        </div>
+        <button type="button" class="reset-btn" id="reset-btn">전체 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 칸 내용 수정 모달 -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal-box">
+      <div class="modal-title" id="edit-modal-title">목표 수정</div>
+      <input type="text" class="modal-input" id="edit-input" placeholder="목표를 입력해 주세요">
+      <div class="modal-actions">
+        <button type="button" class="m-btn" id="edit-cancel-btn">취소</button>
+        <button type="button" class="m-btn primary" id="edit-save-btn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 초기화 확인 모달 -->
+  <div class="modal-overlay" id="reset-modal">
+    <div class="modal-box">
+      <div class="modal-title">만다라트 초기화</div>
+      <div class="modal-desc">체크 기록만 지울지, 작성한 목표까지 기본값으로 되돌릴지 선택해 주세요.</div>
+      <div class="modal-actions">
+        <button type="button" class="m-btn" id="reset-cancel-btn">취소</button>
+        <button type="button" class="m-btn primary" id="reset-checks-btn">체크만 초기화</button>
+        <button type="button" class="m-btn danger" id="reset-all-btn">전체 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "narim_mandalart_2027_v2";
+    const OUTER_BLOCKS = [0, 1, 2, 3, 5, 6, 7, 8];
+    const SUB_TO_POS = [0, 1, 2, 3, 5, 6, 7, 8];
+
+    const CHECK_SVG = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+    function createDefaultData() {
+      const raw = {
+        0: {
+          title: "다이어트",
+          texts: ["76kg", "73kg", "70kg", "67kg", "64kg", "61kg", "58kg", "55kg"]
+        },
+        1: {
+          title: "자격증",
+          texts: ["컴활 2급 실기", "ADsP", "SQLD", "유통관리사 2급", "사회조사분석사 2급", "토익 700+", "토익 800+", "JLPT 5급"]
+        },
+        2: {
+          title: "돈",
+          texts: ["주린이 탈출", "미리캔버스로수익", "AI 활용한 수익", "", "", "", "", ""]
+        },
+        3: {
+          title: "취미",
+          texts: ["소설 5권", "자기계발 3권", "시집 2권", "피아노 3곡", "필사 노트 제작", "팝업스토어", "전시회", "영화 5편"]
+        },
+        5: {
+          title: "공부",
+          texts: ["3-1 학점 4.0", "3-2 학점 4.0", "계절학기", "엑셀 공부하기", "말해보카", "듀오링고 독어", "듀오링고 일어", "말해보카 1년"]
+        },
+        6: {
+          title: "스펙",
+          texts: ["문자지 1학기", "포트폴리오", "공모전 도전", "서포터즈 도전", "제품 분석 노션 꾸준히 채우기", "인스타 도전", "", ""]
+        },
+        7: {
+          title: "관리",
+          texts: ["헬스장 1달 동안 꾸준히 다니기", "물 1L 마시기 습관", "부기 빼기 습관", "주 1회 팩하기", "영양제 꾸준히", "야식 참기", "폼롤러 매일", "스트레칭"]
+        },
+        8: {
+          title: "힐링",
+          texts: ["네일 받기", "속눈썹 펌", "염색받기", "퍼스널 컬러 진단 받아보기", "", "", "", ""]
+        }
+      };
+
+      const data = {};
+      OUTER_BLOCKS.forEach((b) => {
+        data[b] = {
+          title: raw[b].title,
+          cells: raw[b].texts.map((t) => ({ text: t, done: false }))
+        };
+      });
+      return data;
+    }
+
+    function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || typeof saved !== "object") return createDefaultData();
+        const fallback = createDefaultData();
+        OUTER_BLOCKS.forEach((b) => {
+          if (saved[b] && typeof saved[b].title === "string" && Array.isArray(saved[b].cells) && saved[b].cells.length === 8) {
+            fallback[b] = {
+              title: saved[b].title,
+              cells: saved[b].cells.map((c) => ({
+                text: typeof c.text === "string" ? c.text : "",
+                done: Boolean(c.done)
+              }))
+            };
+          }
+        });
+        return fallback;
+      } catch (e) {
+        return createDefaultData();
+      }
+    }
+
+    let state = loadData();
+    let mode = "check";
+    let editingTarget = null;
+    let fxCounter = 0;
+    const syncTokens = {};
+
+    const cardEl = document.getElementById("widget-card");
+    const boardWrap = document.getElementById("board-wrap");
+    const boardEl = document.getElementById("board");
+    const fxSvg = document.getElementById("fx-svg");
+    const fxLayer = document.getElementById("fx-layer");
+    const progressFill = document.getElementById("progress-fill");
+    const progressText = document.getElementById("progress-text");
+    const hintText = document.getElementById("hint-text");
+    const modeCheckBtn = document.getElementById("mode-check-btn");
+    const modeEditBtn = document.getElementById("mode-edit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    const editModal = document.getElementById("edit-modal");
+    const editModalTitle = document.getElementById("edit-modal-title");
+    const editInput = document.getElementById("edit-input");
+    const editCancelBtn = document.getElementById("edit-cancel-btn");
+    const editSaveBtn = document.getElementById("edit-save-btn");
+
+    const resetModal = document.getElementById("reset-modal");
+    const resetCancelBtn = document.getElementById("reset-cancel-btn");
+    const resetChecksBtn = document.getElementById("reset-checks-btn");
+    const resetAllBtn = document.getElementById("reset-all-btn");
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function isBlockComplete(blockIdx) {
+      return state[blockIdx].cells.every((c) => c.done);
+    }
+
+    function updateProgress() {
+      let doneCount = 0;
+      OUTER_BLOCKS.forEach((b) => {
+        state[b].cells.forEach((c) => {
+          if (c.done) doneCount += 1;
+        });
+      });
+      const pct = Math.round((doneCount / 64) * 100);
+      progressFill.style.width = `${pct}%`;
+      progressText.textContent = `달성 ${doneCount} / 64 (${pct}%)`;
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      cardEl.dataset.mode = nextMode;
+      modeCheckBtn.classList.toggle("active", nextMode === "check");
+      modeEditBtn.classList.toggle("active", nextMode === "edit");
+      hintText.textContent =
+        nextMode === "check"
+          ? "칸을 클릭해 체크 · 더블클릭해 수정 · 중앙 8칸은 자동 연동됩니다"
+          : "칸을 클릭해 글자 수정 · 중앙 8칸은 바깥 3×3 중앙과 자동 연동됩니다";
+    }
+
+    function getEl(selector) {
+      return boardEl.querySelector(selector);
+    }
+
+    function getCenterInWrap(el) {
+      const wrapRect = boardWrap.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      return {
+        x: rect.left - wrapRect.left + rect.width / 2,
+        y: rect.top - wrapRect.top + rect.height / 2,
+        w: rect.width,
+        h: rect.height
+      };
+    }
+
+    function createRipple(cellEl, event) {
+      const rect = cellEl.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const r = document.createElement("span");
+      r.className = "ripple";
+      r.style.width = `${size}px`;
+      r.style.height = `${size}px`;
+      const cx = event ? event.clientX - rect.left : rect.width / 2;
+      const cy = event ? event.clientY - rect.top : rect.height / 2;
+      r.style.left = `${cx - size / 2}px`;
+      r.style.top = `${cy - size / 2}px`;
+      cellEl.appendChild(r);
+      setTimeout(() => r.remove(), 550);
+    }
+
+    function triggerAnimClass(el, className, ms = 600) {
+      if (!el) return;
+      el.classList.remove(className);
+      void el.offsetWidth;
+      el.classList.add(className);
+      setTimeout(() => el.classList.remove(className), ms);
+    }
+
+    function spawnSparkles(targetEl, count = 8) {
+      if (!targetEl) return;
+      const c = getCenterInWrap(targetEl);
+      const distBase = Math.max(c.w, c.h) * 0.52;
+      for (let i = 0; i < count; i++) {
+        const sp = document.createElement("span");
+        sp.className = i % 2 === 0 ? "sparkle" : "sparkle dot";
+        const angle = ((Math.PI * 2) / count) * i + (Math.random() - 0.5) * 0.35;
+        const dist = distBase * (0.8 + Math.random() * 0.45);
+        sp.style.left = `${c.x}px`;
+        sp.style.top = `${c.y}px`;
+        sp.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        sp.style.animationDelay = `${i * 18}ms`;
+        fxLayer.appendChild(sp);
+        setTimeout(() => sp.remove(), 820);
+      }
+    }
+
+    function spawnPulseRing(targetEl) {
+      if (!targetEl) return;
+      const c = getCenterInWrap(targetEl);
+      const ring = document.createElement("span");
+      ring.className = "pulse-ring";
+      ring.style.left = `${c.x}px`;
+      ring.style.top = `${c.y}px`;
+      ring.style.width = `${c.w}px`;
+      ring.style.height = `${c.h}px`;
+      fxLayer.appendChild(ring);
+      setTimeout(() => ring.remove(), 700);
+    }
+
+    function drawSyncArrow(srcEl, dstEl, duration = 420) {
+      if (!srcEl || !dstEl) return;
+      const wrapRect = boardWrap.getBoundingClientRect();
+      fxSvg.setAttribute("viewBox", `0 0 ${wrapRect.width} ${wrapRect.height}`);
+
+      const a = getCenterInWrap(srcEl);
+      const b = getCenterInWrap(dstEl);
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist;
+      const ny = dx / dist;
+      const archDir = ny > 0.2 ? -1 : 1;
+      const archOffset = Math.min(48, dist * 0.24) * archDir;
+      const cx = (a.x + b.x) / 2 + nx * archOffset;
+      const cy = (a.y + b.y) / 2 + ny * archOffset;
+      const d = `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`;
+
+      const uid = ++fxCounter;
+      const ns = "http://www.w3.org/2000/svg";
+
+      const g = document.createElementNS(ns, "g");
+      g.style.transition = "opacity 0.32s ease";
+
+      const defs = document.createElementNS(ns, "defs");
+      const mask = document.createElementNS(ns, "mask");
+      mask.setAttribute("id", `sync-mask-${uid}`);
+      mask.setAttribute("maskUnits", "userSpaceOnUse");
+
+      const maskPath = document.createElementNS(ns, "path");
+      maskPath.setAttribute("d", d);
+      maskPath.setAttribute("fill", "none");
+      maskPath.setAttribute("stroke", "#FFFFFF");
+      maskPath.setAttribute("stroke-width", "12");
+      maskPath.setAttribute("stroke-linecap", "round");
+      mask.appendChild(maskPath);
+      defs.appendChild(mask);
+      g.appendChild(defs);
+
+      const glowPath = document.createElementNS(ns, "path");
+      glowPath.setAttribute("d", d);
+      glowPath.setAttribute("fill", "none");
+      glowPath.setAttribute("stroke", "rgba(218, 179, 126, 0.42)");
+      glowPath.setAttribute("stroke-width", "6");
+      glowPath.setAttribute("stroke-linecap", "round");
+      glowPath.setAttribute("mask", `url(#sync-mask-${uid})`);
+      g.appendChild(glowPath);
+
+      const dashPath = document.createElementNS(ns, "path");
+      dashPath.setAttribute("d", d);
+      dashPath.setAttribute("fill", "none");
+      dashPath.setAttribute("stroke", "#C09A70");
+      dashPath.setAttribute("stroke-width", "2.4");
+      dashPath.setAttribute("stroke-dasharray", "5 5");
+      dashPath.setAttribute("stroke-linecap", "round");
+      dashPath.setAttribute("mask", `url(#sync-mask-${uid})`);
+      g.appendChild(dashPath);
+
+      const comet = document.createElementNS(ns, "circle");
+      comet.setAttribute("r", "4.8");
+      comet.setAttribute("fill", "#FFF7EA");
+      comet.setAttribute("stroke", "#C09A70");
+      comet.setAttribute("stroke-width", "2");
+      g.appendChild(comet);
+
+      fxSvg.appendChild(g);
+
+      const totalLen = dashPath.getTotalLength();
+      maskPath.style.strokeDasharray = `${totalLen}`;
+      maskPath.style.strokeDashoffset = `${totalLen}`;
+
+      const startTime = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const curLen = totalLen * eased;
+        maskPath.style.strokeDashoffset = `${totalLen - curLen}`;
+        const pt = dashPath.getPointAtLength(curLen);
+        comet.setAttribute("cx", pt.x);
+        comet.setAttribute("cy", pt.y);
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          setTimeout(() => {
+            g.style.opacity = "0";
+            setTimeout(() => g.remove(), 350);
+          }, 260);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function playBlockCompleteSequence(blockIdx) {
+      const token = (syncTokens[blockIdx] || 0) + 1;
+      syncTokens[blockIdx] = token;
+
+      const subGrid = getEl(`.sub-grid[data-block="${blockIdx}"]`);
+      const outerCenter = getEl(`[data-role="outer-center"][data-block="${blockIdx}"]`);
+      const innerCenter = getEl(`[data-role="inner-center"][data-block="${blockIdx}"]`);
+      const monkeyCell = getEl(".monkey-cell");
+
+      // 1) 주변 8칸 순차 반짝임
+      for (let s = 0; s < 8; s++) {
+        const subEl = getEl(`[data-role="sub"][data-block="${blockIdx}"][data-sub="${s}"]`);
+        setTimeout(() => {
+          if (syncTokens[blockIdx] !== token) return;
+          triggerAnimClass(subEl, "sub-wave", 580);
+        }, 70 + s * 32);
+      }
+
+      // 2) 바깥 3x3 정가운데 카테고리 도장 + 골드 테두리 + 반짝이
+      setTimeout(() => {
+        if (syncTokens[blockIdx] !== token) return;
+        if (subGrid) subGrid.classList.add("completed");
+        if (outerCenter) {
+          outerCenter.classList.add("completed");
+          triggerAnimClass(outerCenter, "stamp-anim", 500);
+          spawnSparkles(outerCenter, 8);
+        }
+      }, 280);
+
+      // 3) 바깥 → 중앙 3x3 연동 곡선 점선 화살표
+      setTimeout(() => {
+        if (syncTokens[blockIdx] !== token) return;
+        drawSyncArrow(outerCenter, innerCenter, 420);
+      }, 360);
+
+      // 4) 중앙 3x3 연동 칸 체크 도장 + 파동 링 + 원숭이 축하 모션
+      setTimeout(() => {
+        if (syncTokens[blockIdx] !== token) return;
+        if (innerCenter) {
+          innerCenter.classList.add("completed");
+          triggerAnimClass(innerCenter, "stamp-anim", 500);
+          spawnPulseRing(innerCenter);
+          spawnSparkles(innerCenter, 7);
+        }
+        if (monkeyCell) {
+          triggerAnimClass(monkeyCell, "monkey-celebrate", 720);
+        }
+      }, 760);
+    }
+
+    function clearBlockCompleteVisual(blockIdx) {
+      syncTokens[blockIdx] = (syncTokens[blockIdx] || 0) + 1;
+      const subGrid = getEl(`.sub-grid[data-block="${blockIdx}"]`);
+      const outerCenter = getEl(`[data-role="outer-center"][data-block="${blockIdx}"]`);
+      const innerCenter = getEl(`[data-role="inner-center"][data-block="${blockIdx}"]`);
+      if (subGrid) subGrid.classList.remove("completed");
+      if (outerCenter) outerCenter.classList.remove("completed", "stamp-anim");
+      if (innerCenter) innerCenter.classList.remove("completed", "stamp-anim");
+    }
+
+    function nudgeRemainingSubCells(blockIdx) {
+      state[blockIdx].cells.forEach((c, s) => {
+        if (!c.done) {
+          const el = getEl(`[data-role="sub"][data-block="${blockIdx}"][data-sub="${s}"]`);
+          triggerAnimClass(el, "todo-nudge", 520);
+        }
+      });
+    }
+
+    function toggleSubCell(blockIdx, subIdx, cellEl, event) {
+      const item = state[blockIdx].cells[subIdx];
+      if (!item.text.trim() && !item.done) {
+        openEditModal("sub", blockIdx, subIdx);
+        return;
+      }
+
+      const wasComplete = isBlockComplete(blockIdx);
+      item.done = !item.done;
+      saveData();
+
+      cellEl.classList.toggle("done", item.done);
+      createRipple(cellEl, event);
+      if (item.done) {
+        triggerAnimClass(cellEl, "just-checked", 400);
+      }
+
+      const nowComplete = isBlockComplete(blockIdx);
+      if (!wasComplete && nowComplete) {
+        playBlockCompleteSequence(blockIdx);
+      } else if (wasComplete && !nowComplete) {
+        clearBlockCompleteVisual(blockIdx);
+      }
+
+      updateProgress();
+    }
+
+    function openEditModal(kind, blockIdx, subIdx = null) {
+      editingTarget = { kind, blockIdx, subIdx };
+      if (kind === "category") {
+        editModalTitle.textContent = "카테고리 이름 수정 (자동 연동)";
+        editInput.value = state[blockIdx].title;
+      } else {
+        editModalTitle.textContent = `${state[blockIdx].title || "세부 목표"} 수정`;
+        editInput.value = state[blockIdx].cells[subIdx].text;
+      }
+      editModal.classList.add("open");
+      setTimeout(() => {
+        editInput.focus();
+        editInput.select();
+      }, 40);
+    }
+
+    function closeEditModal() {
+      editModal.classList.remove("open");
+      editingTarget = null;
+    }
+
+    function saveEditModal() {
+      if (!editingTarget) return;
+      const val = editInput.value.trim();
+      const { kind, blockIdx, subIdx } = editingTarget;
+
+      if (kind === "category") {
+        state[blockIdx].title = val;
+        const outerText = getEl(`[data-role="outer-center"][data-block="${blockIdx}"] .cell-text`);
+        const innerText = getEl(`[data-role="inner-center"][data-block="${blockIdx}"] .cell-text`);
+        if (outerText) outerText.textContent = val;
+        if (innerText) innerText.textContent = val;
+      } else {
+        state[blockIdx].cells[subIdx].text = val;
+        const subEl = getEl(`[data-role="sub"][data-block="${blockIdx}"][data-sub="${subIdx}"]`);
+        if (subEl) {
+          const textEl = subEl.querySelector(".cell-text");
+          if (textEl) textEl.textContent = val;
+          subEl.classList.toggle("empty", !val);
+        }
+      }
+
+      saveData();
+      closeEditModal();
+    }
+
+    function buildBoard() {
+      boardEl.innerHTML = "";
+      fxSvg.innerHTML = "";
+      fxLayer.innerHTML = "";
+
+      for (let b = 0; b < 9; b++) {
+        const subGrid = document.createElement("div");
+        subGrid.className = "sub-grid";
+        subGrid.dataset.block = String(b);
+
+        if (b !== 4 && isBlockComplete(b)) {
+          subGrid.classList.add("completed");
+        }
+
+        for (let pos = 0; pos < 9; pos++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+
+          if (b === 4) {
+            if (pos === 4) {
+              cell.classList.add("monkey-cell");
+              cell.title = "화이팅!";
+              const img = document.createElement("img");
+              img.className = "monkey-img";
+              img.src = "./monkey_mandalart.png";
+              img.alt = "원숭이";
+              const fallback = document.createElement("span");
+              fallback.className = "monkey-fallback";
+              fallback.textContent = "🐵";
+              img.addEventListener("error", () => {
+                img.style.display = "none";
+                fallback.style.display = "flex";
+              });
+              cell.addEventListener("click", () => {
+                triggerAnimClass(cell, "monkey-celebrate", 720);
+                spawnSparkles(cell, 6);
+              });
+              cell.appendChild(img);
+              cell.appendChild(fallback);
+            } else {
+              const targetBlock = pos;
+              const complete = isBlockComplete(targetBlock);
+              cell.classList.add("category-cell");
+              if (complete) cell.classList.add("completed");
+              cell.dataset.role = "inner-center";
+              cell.dataset.block = String(targetBlock);
+
+              const checkIcon = document.createElement("span");
+              checkIcon.className = "cat-check-icon";
+              checkIcon.innerHTML = CHECK_SVG;
+
+              const textSpan = document.createElement("span");
+              textSpan.className = "cell-text";
+              textSpan.textContent = state[targetBlock].title;
+
+              cell.appendChild(checkIcon);
+              cell.appendChild(textSpan);
+
+              cell.addEventListener("click", () => {
+                if (mode === "edit") {
+                  openEditModal("category", targetBlock);
+                } else if (!isBlockComplete(targetBlock)) {
+                  nudgeRemainingSubCells(targetBlock);
+                } else {
+                  triggerAnimClass(cell, "stamp-anim", 480);
+                  spawnPulseRing(cell);
+                }
+              });
+              cell.addEventListener("dblclick", () => openEditModal("category", targetBlock));
+            }
+          } else {
+            if (pos === 4) {
+              const complete = isBlockComplete(b);
+              cell.classList.add("category-cell");
+              if (complete) cell.classList.add("completed");
+              cell.dataset.role = "outer-center";
+              cell.dataset.block = String(b);
+
+              const checkIcon = document.createElement("span");
+              checkIcon.className = "cat-check-icon";
+              checkIcon.innerHTML = CHECK_SVG;
+
+              const textSpan = document.createElement("span");
+              textSpan.className = "cell-text";
+              textSpan.textContent = state[b].title;
+
+              cell.appendChild(checkIcon);
+              cell.appendChild(textSpan);
+
+              cell.addEventListener("click", () => {
+                if (mode === "edit") {
+                  openEditModal("category", b);
+                } else if (!isBlockComplete(b)) {
+                  nudgeRemainingSubCells(b);
+                } else {
+                  triggerAnimClass(cell, "stamp-anim", 480);
+                  spawnSparkles(cell, 6);
+                }
+              });
+              cell.addEventListener("dblclick", () => openEditModal("category", b));
+            } else {
+              const subIdx = SUB_TO_POS.indexOf(pos);
+              const item = state[b].cells[subIdx];
+              cell.classList.add("sub-cell");
+              if (item.done) cell.classList.add("done");
+              if (!item.text.trim()) cell.classList.add("empty");
+              cell.dataset.role = "sub";
+              cell.dataset.block = String(b);
+              cell.dataset.sub = String(subIdx);
+
+              const badge = document.createElement("span");
+              badge.className = "check-badge";
+              badge.innerHTML = CHECK_SVG;
+
+              const textSpan = document.createElement("span");
+              textSpan.className = "cell-text";
+              textSpan.textContent = item.text;
+
+              cell.appendChild(badge);
+              cell.appendChild(textSpan);
+
+              cell.addEventListener("click", (e) => {
+                if (mode === "edit") {
+                  openEditModal("sub", b, subIdx);
+                } else {
+                  toggleSubCell(b, subIdx, cell, e);
+                }
+              });
+              cell.addEventListener("dblclick", (e) => {
+                e.stopPropagation();
+                openEditModal("sub", b, subIdx);
+              });
+            }
+          }
+
+          subGrid.appendChild(cell);
+        }
+
+        boardEl.appendChild(subGrid);
+      }
+
+      updateProgress();
+    }
+
+    modeCheckBtn.addEventListener("click", () => setMode("check"));
+    modeEditBtn.addEventListener("click", () => setMode("edit"));
+
+    editCancelBtn.addEventListener("click", closeEditModal);
+    editSaveBtn.addEventListener("click", saveEditModal);
+    editModal.addEventListener("click", (e) => {
+      if (e.target === editModal) closeEditModal();
+    });
+    editInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") saveEditModal();
+      if (e.key === "Escape") closeEditModal();
+    });
+
+    resetBtn.addEventListener("click", () => resetModal.classList.add("open"));
+    resetCancelBtn.addEventListener("click", () => resetModal.classList.remove("open"));
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) resetModal.classList.remove("open");
+    });
+
+    resetChecksBtn.addEventListener("click", () => {
+      OUTER_BLOCKS.forEach((b) => {
+        syncTokens[b] = (syncTokens[b] || 0) + 1;
+        state[b].cells.forEach((c) => {
+          c.done = false;
+        });
+      });
+      saveData();
+      buildBoard();
+      resetModal.classList.remove("open");
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      OUTER_BLOCKS.forEach((b) => {
+        syncTokens[b] = (syncTokens[b] || 0) + 1;
+      });
+      state = createDefaultData();
+      saveData();
+      buildBoard();
+      resetModal.classList.remove("open");
+    });
+
+    buildBoard();
+  </script>
+</body>
+</html>
